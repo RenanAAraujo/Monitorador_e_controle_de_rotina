@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Rotina — organizador de tarefas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js"></script>
+<link rel="stylesheet" href="style/style.css">
+
+</head>
+<body>
+<aside id="sidebar">
+  <div class="brand">
+    <div class="brand-left"><i><svg class="lucide" data-lucide="check-check"></svg></i> Rotina</div>
+    <button type="button" class="icon-btn close-drawer" id="closeDrawerBtn" aria-label="Fechar menu"><i data-lucide="x"></i></button>
+  </div>
+  <nav id="nav">
+    <button type="button" class="nav-btn active" data-view="today"><i data-lucide="sun"></i>Hoje<span class="count" id="c-today">0</span></button>
+    <button type="button" class="nav-btn" data-view="upcoming"><i data-lucide="calendar-days"></i>Próximos dias<span class="count" id="c-upcoming">0</span></button>
+    <button type="button" class="nav-btn" data-view="all"><i data-lucide="list"></i>Todas as tarefas<span class="count" id="c-all">0</span></button>
+    <button type="button" class="nav-btn" data-view="done"><i data-lucide="check-circle-2"></i>Concluídas<span class="count" id="c-done">0</span></button>
+  </nav>
+  <div class="side-title">Tags</div>
+  <div id="sideTags"></div>
+  <div class="side-foot">
+    <button type="button" class="nav-btn" id="clearSamples" hidden><i data-lucide="eraser"></i>Limpar exemplos</button>
+    <div class="side-title" style="padding:0 12px">Tema da página</div>
+    <div class="themes" id="themes"></div>
+    <button type="button" class="nav-btn" id="modeBtn"><i data-lucide="moon"></i><span>Modo noturno</span></button>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main>
+  <header class="top">
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Temas e tags"><i data-lucide="sliders-horizontal"></i></button>
+    <h1><span id="viewTitle">Hoje</span><small id="viewDate"></small></h1>
+    <button type="button" class="btn primary" id="newBtn"><i data-lucide="plus"></i>Nova tarefa</button>
+  </header>
+
+  <section class="stats-grid" id="statsSection">
+    <div class="card stat-card progress">
+      <div class="row"><span id="progText">0 de 0 concluídas</span><span id="progPct">0%</span></div>
+      <div class="bar"><div id="progBar"></div></div>
+    </div>
+    <div class="card stat-card">
+      <span class="label">Foco estimado</span>
+      <div class="val"><i data-lucide="hourglass" style="color:var(--primary-color)"></i><span id="statTime">0m</span></div>
+    </div>
+    <div class="card stat-card">
+      <span class="label">Alta prioridade</span>
+      <div class="val"><i data-lucide="flame" style="color:var(--p-high)"></i><span id="statHigh">0</span></div>
+    </div>
+  </section>
+
+  <div class="tools">
+    <div class="search"><i data-lucide="search"></i><input id="search" type="search" placeholder="Buscar título, nota ou etapa…"></div>
+    <div class="filters-scroll">
+      <select id="fTag" aria-label="Filtrar por tag"></select>
+      <select id="fPrio" aria-label="Filtrar por prioridade">
+        <option value="">Prioridade</option><option value="high">Alta</option><option value="med">Média</option><option value="low">Baixa</option>
+      </select>
+      <select id="fSort" aria-label="Ordenar por">
+        <option value="time">Horário</option>
+        <option value="prio">Prioridade</option>
+        <option value="title">A–Z</option>
+      </select>
+      <div class="view-toggle" title="Alternar visualização">
+        <button type="button" id="vTimeline" class="active" aria-label="Linha do tempo"><i data-lucide="list-tree"></i></button>
+        <button type="button" id="vGrid" aria-label="Grade"><i data-lucide="layout-grid"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="list"></div>
+</main>
+
+<!-- Barra de Navegação Inferior para Mobile -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Navegação rápida">
+  <button type="button" class="b-btn active" data-view="today"><i data-lucide="sun"></i><span>Hoje</span><span class="b-badge" id="bc-today" hidden>0</span></button>
+  <button type="button" class="b-btn" data-view="upcoming"><i data-lucide="calendar-days"></i><span>Próximos</span></button>
+  <button type="button" class="b-fab" id="mobNewBtn" aria-label="Nova tarefa"><i data-lucide="plus"></i></button>
+  <button type="button" class="b-btn" data-view="all"><i data-lucide="list"></i><span>Todas</span></button>
+  <button type="button" class="b-btn" data-view="done"><i data-lucide="check-circle-2"></i><span>Feitas</span></button>
+</nav>
+
+<dialog id="modal">
+  <form id="form">
+    <div class="modal-head">
+      <h2 id="modalTitle">Nova tarefa</h2>
+      <button type="button" class="icon-btn" id="closeModalX" aria-label="Fechar"><i data-lucide="x"></i></button>
+    </div>
+    <label>Título<input id="f-title" required maxlength="120" placeholder="O que precisa ser feito?"></label>
+    <label>Notas e detalhes<textarea id="f-desc" rows="2" placeholder="Contexto, observações ou critérios de conclusão…"></textarea></label>
+    
+    <label>Etapas / Checklist (opcional)
+      <div class="sub-editor">
+        <div id="f-sublist"></div>
+        <div class="sub-add-row">
+          <input id="f-subinput" placeholder="Adicionar passo…" maxlength="80">
+          <button type="button" class="btn ghost sm" id="f-subadd">Add</button>
+        </div>
+      </div>
+    </label>
+
+    <div class="grid2">
+      <label>Data<input id="f-date" type="date" required></label>
+      <div class="time-row">
+        <label>Início<input id="f-start" type="time"></label>
+        <label>Fim<input id="f-end" type="time"></label>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <label>Duração estimada
+        <select id="f-est">
+          <option value="">Não definida</option>
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+          <option value="45">45 min</option>
+          <option value="60">1 hora</option>
+          <option value="90">1h 30m</option>
+          <option value="120">2 horas</option>
+          <option value="180">3 horas</option>
+        </select>
+      </label>
+      <label>Recorrência<select id="f-rec"><option value="none">Única</option><option value="daily">Diária</option><option value="weekdays">Dias úteis</option><option value="weekly">Semanal</option></select></label>
+      <label>Lembrete<select id="f-alert"><option value="">Sem lembrete</option><option value="0">No horário</option><option value="15">15 min antes</option><option value="60">1 hora antes</option></select></label>
+    </div>
+
+    <div class="grid2">
+      <label>Link de referência (opcional)<input id="f-url" type="url" placeholder="https://…"></label>
+      <label>Prioridade
+        <div class="seg" id="f-prio">
+          <label><input type="radio" name="prio" value="low">Baixa</label>
+          <label><input type="radio" name="prio" value="med" checked>Média</label>
+          <label><input type="radio" name="prio" value="high">Alta</label>
+        </div>
+      </label>
+    </div>
+
+    <label>Tags<div class="tagpick" id="f-tags"></div></label>
+    <div class="newtag">
+      <input id="nt-name" placeholder="Nova tag…" maxlength="20">
+      <input id="nt-color" type="color" value="#8b5cf6" aria-label="Cor da tag">
+      <button type="button" class="btn ghost sm" id="nt-add">Criar</button>
+    </div>
+
+    <div class="foot">
+      <button type="button" class="btn ghost" id="cancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="save">Salvar tarefa</button>
+    </div>
+  </form>
+</dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="script/script.js">
+</script>
+</body>
+</html>
